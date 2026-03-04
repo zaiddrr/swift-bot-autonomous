@@ -1,35 +1,41 @@
-# SwiftBot Autonomous Navigation System
+# SwiftBot Controller
 
-A Java-based embedded control system for the Raspberry Pi "SwiftBot." This application acts as the robot's central "brain," utilizing custom algorithms to parse hexadecimal instruction sets into precise physical motor movements and sensory feedback.
+A Java application for controlling a SwiftBot robot on a Raspberry Pi. Reads hexadecimal instruction strings and translates them into motor commands dispatched via the SwiftBot API.
 
-##  Key Technical Features
+Built as a first-year practical assignment at Brunel University London.
 
-* **Hexadecimal Decoding Algorithm:** engineered a custom parser that converts raw Hexadecimal inputs into Binary (for direction) and Octal (for speed) values to determine navigation logic dynamically.
-* **Embedded Hardware Control:** Direct integration with the SwiftBot API to manage DC motors, underlighting (LEDs), and camera hardware based on decoded logic.
-* **Telemetry Logging:** Implemented a robust `BufferedWriter` file-handling system to capture real-time operational data (timestamps, decision logic, sensor values) to local storage for post-run analysis.
-* **Thread Safety:** utilized Java threading (`Thread.sleep`) to manage sensor polling intervals and prevent race conditions during button state handling.
+## How it works
 
-##  Tech Stack
+Instructions are passed as hex strings. Each byte encodes two values:
 
-* **Language:** Java (JDK 17+)
-* **Hardware:** Raspberry Pi 4 (SwiftBot Kit)
-* **Libraries:** SwiftBot API, Java AWT (Image Processing)
-* **Concepts:** Bitwise Operations, File I/O, Event-Driven Programming
+- **High nibble** — decoded to binary, mapped to a direction (forward, backward, left, right)
+- **Low nibble** — decoded to octal, mapped to a motor speed value
 
-##  How to Run (Must have Raspberry PI)
+The application validates each instruction string before anything reaches the hardware. Malformed input — wrong length, invalid characters, out-of-range values — is rejected at the validation stage and never passed to the motor controller.
 
-1.  **Clone the repository**
-    ```bash
-    git clone https://github.com/zaiddrr/swift-bot-autonomous
-    ```
+Additional features:
+- **Underlighting** — LEDs respond to the current movement state
+- **Camera** — captures images at configurable intervals during a run
+- **Telemetry logging** — writes decoded instructions, motor state, and timestamps to a local file via `BufferedWriter` for post-run review
 
-2.  **Compile the Project**
-    Ensure the `SwiftBotAPI-5.1.0.jar` is in your build path.
-    ```bash
-    javac -cp .:lib/SwiftBotAPI-5.1.0.jar src/Main.java
-    ```
+## Stack
 
-3.  **Run the Application**
-    ```bash
-    java -cp .:lib/SwiftBotAPI-5.1.0.jar Main
-    ```
+- **Language:** Java (JDK 17+)
+- **Hardware:** Raspberry Pi 4, SwiftBot kit
+- **API:** SwiftBot API v5.1.0
+- **Concepts:** bitwise operations, file I/O, event-driven input handling
+
+## Setup
+
+Requires a physical SwiftBot connected to a Raspberry Pi.
+
+```bash
+# Clone
+git clone https://github.com/zaiddrr/swift-bot-autonomous.git
+
+# Compile (SwiftBotAPI-5.1.0.jar must be in lib/)
+javac -cp .:lib/SwiftBotAPI-5.1.0.jar src/Main.java
+
+# Run
+java -cp .:lib/SwiftBotAPI-5.1.0.jar Main
+```
